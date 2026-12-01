@@ -1,16 +1,28 @@
-import { handleDeepSeekChatStream, type ChatMessage } from "@/lib/deepseek";
+import { handleEnterpriseChatStream } from "@/lib/dify";
+import type { ChatMessage } from "@/lib/deepseek";
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as { messages?: ChatMessage[]; thinking?: boolean };
-    return await handleDeepSeekChatStream(
-      body.messages || [],
+    const body = (await req.json()) as {
+      messages?: ChatMessage[];
+      conversationId?: string;
+      userId?: string;
+      thinking?: boolean;
+    };
+    return await handleEnterpriseChatStream(
       {
+        messages: body.messages || [],
+        conversationId: body.conversationId,
+        userId: body.userId,
+        thinking: body.thinking ?? true,
+      },
+      {
+        DIFY_API_KEY: process.env.DIFY_API_KEY,
+        DIFY_BASE_URL: process.env.DIFY_BASE_URL,
         DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY,
         DEEPSEEK_BASE_URL: process.env.DEEPSEEK_BASE_URL,
         DEEPSEEK_MODEL: process.env.DEEPSEEK_MODEL,
-      },
-      body.thinking ?? true
+      }
     );
   } catch (err) {
     return new Response(
