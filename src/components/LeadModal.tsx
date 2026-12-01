@@ -150,10 +150,10 @@ export default function LeadModal({
                 className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold flex items-center justify-center gap-2 cursor-pointer"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                提交并触发工作流通知
+                立即提交预约
               </button>
               <p className="text-[11px] text-zinc-500 text-center">
-                提交后将自动同步至 n8n / 飞书线索流转工作流
+                提交后专属顾问将在 1 个工作日内与您联系
               </p>
             </form>
           )}

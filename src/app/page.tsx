@@ -19,26 +19,26 @@ import LeadModal from "@/components/LeadModal";
 const FEATURES = [
   {
     icon: Database,
-    title: "Dify RAG 知识库 + 引用溯源",
-    desc: "接入真实 Dify Chatflow 检索增强工作流，每条回答自动匹配产品手册片段并标注文档来源与相似度分数，告别大模型幻觉。",
+    title: "精准理解企业私有知识",
+    desc: "快速导入产品手册、价格表与帮助文档，自动完成语义索引与精准问答，回答严格围绕企业真实业务，告别胡编乱造。",
     color: "from-indigo-500/20 to-cyan-500/10 border-indigo-500/30",
   },
   {
     icon: Sparkles,
-    title: "双引擎高可用容灾降级",
-    desc: "边缘网关优先路由 Dify 工作流；遇到超时或额度耗尽时自动毫秒级降级至 DeepSeek V4.1（deepseek-flash），保障客服 7×24 在线。",
+    title: "7×24 全天候秒级响应",
+    desc: "支持多轮上下文记忆与智能调度，面对复杂套餐对比、技术咨询与高峰期并发访问，依然保持毫秒级流畅回复。",
     color: "from-cyan-500/20 to-emerald-500/10 border-cyan-500/30",
   },
   {
     icon: Workflow,
-    title: "意向捕获 + n8n / 飞书自动流转",
-    desc: "智能识别企业定制与报价咨询意向，引导提交留资表单并触发 n8n Webhook / 飞书通知，打通获客转化闭环。",
+    title: "高意向线索自动转化",
+    desc: "在对话中智能识别采购、报价与私有化定制意向，主动引导客户预约演示并秒级同步至销售团队，不漏掉任何商机。",
     color: "from-purple-500/20 to-pink-500/10 border-purple-500/30",
   },
   {
     icon: Lock,
-    title: "边缘代理 · 双重密钥零泄露",
-    desc: "DIFY_API_KEY 与 DEEPSEEK_API_KEY 全部托管在 Cloudflare Workers 服务端加密环境变量中，前端抓包零风险。",
+    title: "企业级安全与隐私隔离",
+    desc: "全链路强制加密传输，租户级数据严格隔离，企业上传的私有资料与客户对话绝不用于外部公开模型训练。",
     color: "from-emerald-500/20 to-teal-500/10 border-emerald-500/30",
   },
 ];
@@ -57,12 +57,12 @@ const PLANS = [
     name: "Pro 专业版",
     price: "¥99",
     period: "/月",
-    desc: "年付享 8 折（¥950/年），适合正式上线运营的 SaaS",
+    desc: "年付享 8 折（¥950/年），适合正式上线运营的团队",
     features: [
       "10 个 AI 应用与多节点工作流",
       "10,000 条/月高并发对话",
-      "DeepSeek V4.1 双模 + 自定义去水印",
-      "飞书 / n8n Webhook 线索实时推送",
+      "自定义品牌 Logo 与去水印",
+      "线索实时推送至飞书 / 企业微信",
       "7 天无理由全额退款保障",
     ],
     highlight: true,
@@ -75,7 +75,7 @@ const PLANS = [
     desc: "适合中大型团队的高并发与私有化部署需求",
     features: [
       "不限应用与并发额度",
-      "支持私有化 Docker / K8s 部署",
+      "支持私有化内网与独立集群部署",
       "企业级数据隔离、审计日志与 SSO",
       "SLA 99.95% + 专属架构师 1 对 1",
     ],
@@ -86,20 +86,20 @@ const PLANS = [
 
 const FAQS = [
   {
-    q: "为什么在服务端调用 Dify API，而不是直接嵌 Dify iframe？",
-    a: "直接嵌 iframe 样式受限且无法深度联动官网业务。通过 /api/chat 服务端代理 Dify Chatflow，既能隐藏 DIFY_API_KEY、统一官网品牌 UI，还能做高可用降级（Dify 异常时自动切到 DeepSeek V4.1）和意向留资联动。",
+    q: "接入 FlowCraft AI 需要多久？是否需要专业研发？",
+    a: "标准 SaaS 版最快 10 分钟即可完成接入：上传您的产品手册或 FAQ 文档，复制一行官网挂件代码即可上线；如需深度对接内部系统，我们的架构师也会提供全程协助。",
   },
   {
-    q: "客服回答支持知识库引用溯源和质量反馈吗？",
-    a: "支持。前端会实时解析 Dify SSE 流中的 retriever_resources 展示来源文档与匹配度，并支持点击 👍/👎 回传 Dify LLMOps 评价接口用于持续调优。",
+    q: "产品价格或功能更新后，怎么同步更新客服知识？",
+    a: "只需在后台重新上传或修改对应的文档内容，系统会在数秒内自动完成增量更新，官网客服立即按最新信息回答客户。",
   },
   {
-    q: "客户提交咨询或预约演示后数据流向哪里？",
-    a: "通过 /api/lead 边缘接口实时校验后，可自动分发至 n8n 自动化工作流 Webhook 与飞书群通知，实现从官网 AI 接待到销售跟进的完整闭环。",
+    q: "支持将高意向咨询客户自动同步到飞书或内部 CRM 吗？",
+    a: "支持。客户提交预约演示或企业咨询表单后，系统会自动生成工单并实时推送至您的飞书、企业微信或已有 CRM 系统。",
   },
   {
-    q: "可以部署到 Cloudflare Workers 吗？",
-    a: "可以！本项目原生兼容本地 Next.js 开发与 Cloudflare Workers 边缘全栈部署，免费额度即可支撑日均上万次访问。",
+    q: "我们的企业私有资料和访客对话数据安全吗？",
+    a: "全链路采用 HTTPS/TLS 加密传输，所有业务知识库采用租户级隔离存储，且绝不会将您的私有数据用于任何公开大模型的训练。",
   },
 ];
 
@@ -127,7 +127,7 @@ export default function SaaSOfficialPage() {
 
           <nav className="hidden md:flex items-center gap-7 text-sm text-zinc-400 font-medium">
             <a href="#features" className="hover:text-white transition-colors">
-              核心架构
+              产品能力
             </a>
             <a href="#pricing" className="hover:text-white transition-colors">
               定价方案
@@ -149,7 +149,7 @@ export default function SaaSOfficialPage() {
               onClick={() => setOpenChat(true)}
               className="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition-colors cursor-pointer"
             >
-              体验 Dify RAG 客服
+              在线咨询
             </button>
           </div>
         </div>
@@ -161,19 +161,19 @@ export default function SaaSOfficialPage() {
         <div className="max-w-4xl mx-auto text-center space-y-7">
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-semibold text-indigo-300">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Dify RAG 工作流 × DeepSeek V4.1 容灾双引擎 × n8n/飞书线索闭环</span>
+            <span>全新一代企业级 AI 智能客服与工作流平台</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
             10 分钟为你的产品接入
             <span className="block mt-2 bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">
-              企业级 RAG 智能客服与获客工作流
+              懂业务、能转化的 AI 产品顾问
             </span>
           </h1>
 
           <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed">
-            FlowCraft AI 将私有文档切片检索、Dify 工作流编排、DeepSeek V4.1 边缘降级与高意向客户留资流转融为一体，
-            密钥全服务端隔离，真正打通从 AI 接待到商业转化的最后一公里。
+            FlowCraft AI 帮助成长型团队一站式沉淀企业私有知识库、构建智能接待工作流并自动捕获高意向商机，
+            7×24 小时精准解答产品定价、技术支持与售前咨询。
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
@@ -182,7 +182,7 @@ export default function SaaSOfficialPage() {
               className="rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 px-6 py-3.5 text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Bot className="w-4 h-4" />
-              立即对话 RAG 智能客服
+              立即免费咨询
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
@@ -190,7 +190,7 @@ export default function SaaSOfficialPage() {
               className="rounded-xl border border-zinc-700 bg-zinc-900/80 hover:bg-zinc-800 px-6 py-3.5 text-sm font-semibold text-zinc-200 inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
               <CalendarCheck className="w-4 h-4 text-indigo-400" />
-              预约 1 对 1 架构演示
+              预约 1 对 1 产品演示
             </button>
           </div>
         </div>
@@ -199,9 +199,9 @@ export default function SaaSOfficialPage() {
       {/* 核心能力 Bento Grid */}
       <section id="features" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-10">
         <div className="text-center space-y-2">
-          <h2 className="text-2xl sm:text-4xl font-bold text-white">企业级生产架构，而非简单套壳</h2>
+          <h2 className="text-2xl sm:text-4xl font-bold text-white">为真实商业转化而设计</h2>
           <p className="text-zinc-400 text-sm sm:text-base">
-            完整覆盖 RAG 溯源、LLMOps 质量反馈、双引擎容灾与自动化销售线索流转
+            让每一位官网访客都能获得专业、即时、有温度的顾问式接待
           </p>
         </div>
 
@@ -229,7 +229,7 @@ export default function SaaSOfficialPage() {
         <div className="text-center space-y-2">
           <h2 className="text-2xl sm:text-4xl font-bold text-white">透明灵活的订阅方案</h2>
           <p className="text-zinc-400 text-sm sm:text-base">
-            可向右下角客服询问方案细节，或直接点击预约提交需求
+            可向右下角在线顾问询问方案细节，或直接点击预约提交需求
           </p>
         </div>
 
@@ -301,7 +301,7 @@ export default function SaaSOfficialPage() {
       </section>
 
       <footer className="border-t border-zinc-800 py-8 text-center text-xs text-zinc-500">
-        FlowCraft AI 智流工坊 · Dify RAG + DeepSeek V4.1 + n8n/Feishu Workflow + Cloudflare Workers
+        © 2026 FlowCraft AI 智流工坊 · 企业级 AI 智能客服与工作流平台
       </footer>
 
       <ChatWidget

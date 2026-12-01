@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "FlowCraft AI 智流工坊 | 新一代 DeepSeek V4.1 企业工作流平台",
+  title: "FlowCraft AI 智流工坊 | 企业级 AI 智能客服与工作流平台",
   description:
-    "10 分钟为你的产品接入 DeepSeek V4.1（1M 上下文 · 思考/极速双模）智能客服与私有知识库工作流。边缘密钥隔离、流式思考链展示、支持一键部署。",
+    "10 分钟为你的产品接入懂业务、能转化的企业级 AI 产品顾问与自动化获客工作流，支持私有文档学习、7×24 秒级响应与企业级数据安全隔离。",
 };
 
 export default function RootLayout({

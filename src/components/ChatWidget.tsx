@@ -2,10 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  BookOpen,
   Bot,
   CalendarCheck,
-  ChevronDown,
   Loader2,
   MessageSquare,
   Send,
@@ -16,21 +14,11 @@ import {
   X,
 } from "lucide-react";
 
-interface Citation {
-  documentName: string;
-  score: number | null;
-  content: string;
-}
-
 interface UiMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  reasoning?: string;
-  workflowStatus?: string;
-  engine?: string;
   difyMessageId?: string;
-  citations?: Citation[];
   feedback?: "like" | "dislike" | null;
   showLeadPrompt?: boolean;
   isStreaming?: boolean;
@@ -81,7 +69,6 @@ export default function ChatWidget({
   onOpenLeadModal?: (plan?: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [thinkingMode, setThinkingMode] = useState(true);
   const [conversationId, setConversationId] = useState("");
   const [userId, setUserId] = useState("flowcraft-visitor");
   const [input, setInput] = useState("");
@@ -91,7 +78,7 @@ export default function ChatWidget({
       id: "welcome",
       role: "assistant",
       content:
-        "你好！我是 **FlowCraft AI** 企业智能客服（已接入 **Dify RAG 知识库工作流 + DeepSeek V4.1 容灾双引擎**）。\n你可以问我关于产品功能、定价方案、私有化交付或预约演示的问题：",
+        "您好！欢迎来到 **FlowCraft AI 智流工坊**。\n我是您的专属 AI 产品顾问，您可以向我咨询产品功能、套餐定价、私有化交付或预约演示：",
     },
   ]);
 
@@ -149,8 +136,6 @@ export default function ChatWidget({
       id: assistantId,
       role: "assistant",
       content: "",
-      reasoning: "",
-      workflowStatus: "正在连接企业知识库工作流...",
       showLeadPrompt: isHighIntent,
       isStreaming: true,
     };
@@ -163,11 +148,7 @@ export default function ChatWidget({
     try {
       const apiMessages = nextHistory
         .filter((m) => m.id !== "welcome")
-        .map((m) => ({
-          role: m.role,
-          content: m.content,
-          ...(m.role === "assistant" && m.reasoning ? { reasoning_content: m.reasoning } : {}),
-        }));
+        .map((m) => ({ role: m.role, content: m.content }));
 
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -176,7 +157,7 @@ export default function ChatWidget({
           messages: apiMessages,
           conversationId,
           userId,
-          thinking: thinkingMode,
+          thinking: false,
         }),
       });
 
@@ -204,43 +185,17 @@ export default function ChatWidget({
           if (!line.startsWith("data:")) continue;
           try {
             const payload = JSON.parse(line.slice(5).trim());
-            if (payload.type === "meta") {
-              setMessages((prev) =>
-                prev.map((m) => (m.id === assistantId ? { ...m, engine: payload.engine } : m))
-              );
-            } else if (payload.type === "status") {
+            if (payload.type === "content") {
               setMessages((prev) =>
                 prev.map((m) =>
-                  m.id === assistantId ? { ...m, workflowStatus: payload.text } : m
-                )
-              );
-            } else if (payload.type === "reasoning") {
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === assistantId
-                    ? { ...m, reasoning: (m.reasoning || "") + payload.text }
-                    : m
-                )
-              );
-            } else if (payload.type === "content") {
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === assistantId
-                    ? { ...m, content: m.content + payload.text, workflowStatus: "" }
-                    : m
+                  m.id === assistantId ? { ...m, content: m.content + payload.text } : m
                 )
               );
             } else if (payload.type === "dify_end") {
               if (payload.conversationId) setConversationId(payload.conversationId);
               setMessages((prev) =>
                 prev.map((m) =>
-                  m.id === assistantId
-                    ? {
-                        ...m,
-                        difyMessageId: payload.messageId,
-                        citations: payload.citations || [],
-                      }
-                    : m
+                  m.id === assistantId ? { ...m, difyMessageId: payload.messageId } : m
                 )
               );
             } else if (payload.type === "error") {
@@ -260,8 +215,7 @@ export default function ChatWidget({
           m.id === assistantId
             ? {
                 ...m,
-                content: `⚠️ **暂时无法回复**：${msg}`,
-                workflowStatus: "",
+                content: `⚠️ 暂时无法连接客服系统，请稍后再试或直接点击左下角「预约演示」联系人工顾问。（${msg}）`,
                 isStreaming: false,
               }
             : m
@@ -269,9 +223,7 @@ export default function ChatWidget({
       );
     } finally {
       setMessages((prev) =>
-        prev.map((m) =>
-          m.id === assistantId ? { ...m, isStreaming: false, workflowStatus: "" } : m
-        )
+        prev.map((m) => (m.id === assistantId ? { ...m, isStreaming: false } : m))
       );
       setLoading(false);
     }
@@ -282,16 +234,16 @@ export default function ChatWidget({
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 rounded-full bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white shadow-2xl shadow-indigo-500/40 ring-1 ring-white/20 hover:bg-indigo-500 transition-all hover:scale-105 cursor-pointer"
+          className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white shadow-2xl shadow-indigo-500/40 ring-1 ring-white/20 hover:bg-indigo-500 transition-all hover:scale-105 cursor-pointer"
         >
           <Sparkles className="w-4 h-4 text-cyan-300" />
-          <span>Dify RAG + V4.1 智能客服</span>
+          <span>AI 在线客服</span>
           <MessageSquare className="w-4 h-4" />
         </button>
       )}
 
       {open && (
-        <div className="fixed bottom-5 right-5 z-40 w-[calc(100vw-2.5rem)] sm:w-[420px] h-[610px] max-h-[84vh] rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl shadow-black/70 flex flex-col overflow-hidden">
+        <div className="fixed bottom-5 right-5 z-40 w-[calc(100vw-2.5rem)] sm:w-[410px] h-[590px] max-h-[84vh] rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl shadow-black/70 flex flex-col overflow-hidden">
           {/* 顶部栏 */}
           <div className="px-4 py-3 bg-zinc-900/90 border-b border-zinc-800 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -300,12 +252,10 @@ export default function ChatWidget({
               </div>
               <div>
                 <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-                  FlowCraft 企业客服
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                    Dify RAG
-                  </span>
+                  FlowCraft 在线顾问
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" title="在线" />
                 </h3>
-                <p className="text-[11px] text-zinc-400">知识库检索 · 多轮记忆 · 容灾降级</p>
+                <p className="text-[11px] text-zinc-400">官方智能助手 · 7×24 实时响应</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -337,27 +287,12 @@ export default function ChatWidget({
                 className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 ${
+                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 ${
                     m.role === "user"
                       ? "bg-indigo-600 text-white rounded-br-sm"
                       : "bg-zinc-900 border border-zinc-800 text-zinc-200 rounded-bl-sm space-y-2.5"
                   }`}
                 >
-                  {m.role === "assistant" && m.reasoning && (
-                    <details
-                      open={m.isStreaming && !m.content}
-                      className="rounded-lg bg-zinc-950/70 border border-zinc-800/80 px-2.5 py-2 text-xs text-zinc-400"
-                    >
-                      <summary className="cursor-pointer font-medium text-indigo-300 flex items-center gap-1 select-none list-none">
-                        <ChevronDown className="w-3.5 h-3.5" />
-                        <span>深度思考过程 (DeepSeek V4.1)</span>
-                      </summary>
-                      <p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-zinc-400/90 border-l-2 border-indigo-500/40 pl-2">
-                        {m.reasoning}
-                      </p>
-                    </details>
-                  )}
-
                   {m.role === "user" ? (
                     <p className="whitespace-pre-wrap leading-relaxed">{m.content}</p>
                   ) : (
@@ -367,35 +302,10 @@ export default function ChatWidget({
                       ) : (
                         <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
                           <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-400" />
-                          {m.workflowStatus || "正在检索知识库并生成回答..."}
+                          正在为您查询...
                         </span>
                       )}
                     </div>
-                  )}
-
-                  {/* RAG 知识库引用溯源 */}
-                  {m.role === "assistant" && m.citations && m.citations.length > 0 && (
-                    <details className="rounded-lg bg-zinc-950/80 border border-emerald-500/20 px-2.5 py-1.5 text-[11px] text-zinc-400">
-                      <summary className="cursor-pointer font-medium text-emerald-300 flex items-center gap-1.5 select-none list-none">
-                        <BookOpen className="w-3.5 h-3.5" />
-                        <span>已检索企业知识库（{m.citations.length} 条引用片段）</span>
-                      </summary>
-                      <div className="mt-2 space-y-2 border-t border-zinc-800 pt-2">
-                        {m.citations.map((c, i) => (
-                          <div key={i} className="space-y-0.5">
-                            <div className="flex items-center justify-between text-zinc-300 font-medium">
-                              <span className="truncate">{c.documentName}</span>
-                              {c.score !== null && (
-                                <span className="text-emerald-400 shrink-0 ml-2">
-                                  匹配度 {Math.round(c.score * 100)}%
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-zinc-500 line-clamp-2">{c.content}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </details>
                   )}
 
                   {/* 高意向客户留资转化卡片 */}
@@ -414,30 +324,28 @@ export default function ChatWidget({
                     </div>
                   )}
 
-                  {/* LLMOps 评价反馈栏 */}
+                  {/* 对话评价 */}
                   {m.role === "assistant" && !m.isStreaming && m.id !== "welcome" && m.content && (
-                    <div className="flex items-center justify-between pt-1 border-t border-zinc-800/70 text-[11px] text-zinc-500">
-                      <span>{m.engine === "dify-rag" ? "引擎：Dify RAG" : "引擎：DeepSeek V4.1"}</span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          onClick={() => handleFeedback(m.id, m.difyMessageId, "like")}
-                          className={`p-1 rounded hover:bg-zinc-800 cursor-pointer ${
-                            m.feedback === "like" ? "text-emerald-400" : "text-zinc-500"
-                          }`}
-                          title="有帮助"
-                        >
-                          <ThumbsUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => handleFeedback(m.id, m.difyMessageId, "dislike")}
-                          className={`p-1 rounded hover:bg-zinc-800 cursor-pointer ${
-                            m.feedback === "dislike" ? "text-rose-400" : "text-zinc-500"
-                          }`}
-                          title="需改进"
-                        >
-                          <ThumbsDown className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                    <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-zinc-800/70 text-[11px] text-zinc-500">
+                      <span className="mr-auto text-[10px]">回复是否有帮助？</span>
+                      <button
+                        onClick={() => handleFeedback(m.id, m.difyMessageId, "like")}
+                        className={`p-1 rounded hover:bg-zinc-800 cursor-pointer ${
+                          m.feedback === "like" ? "text-emerald-400" : "text-zinc-500"
+                        }`}
+                        title="有帮助"
+                      >
+                        <ThumbsUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleFeedback(m.id, m.difyMessageId, "dislike")}
+                        className={`p-1 rounded hover:bg-zinc-800 cursor-pointer ${
+                          m.feedback === "dislike" ? "text-rose-400" : "text-zinc-500"
+                        }`}
+                        title="需改进"
+                      >
+                        <ThumbsDown className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   )}
                 </div>
@@ -446,7 +354,7 @@ export default function ChatWidget({
 
             {messages.length === 1 && (
               <div className="pt-1 flex flex-col gap-2">
-                <p className="text-[11px] text-zinc-500 font-medium">试试这样问我（检索真实企业手册）：</p>
+                <p className="text-[11px] text-zinc-500 font-medium">您可以直接这样问我：</p>
                 {QUICK_QUESTIONS.map((q) => (
                   <button
                     key={q}
@@ -460,7 +368,6 @@ export default function ChatWidget({
             )}
           </div>
 
-          {/* 快捷留资与容灾降级模式栏 */}
           <div className="px-3 pt-2 bg-zinc-900/80 border-t border-zinc-800 flex items-center justify-between gap-2">
             <button
               type="button"
@@ -468,28 +375,9 @@ export default function ChatWidget({
               className="text-[11px] text-indigo-300 hover:text-indigo-200 inline-flex items-center gap-1 font-medium cursor-pointer"
             >
               <CalendarCheck className="w-3.5 h-3.5" />
-              预约架构师演示
+              预约架构师 1 对 1 演示
             </button>
-            <div className="inline-flex rounded-lg bg-zinc-950 border border-zinc-800 p-0.5 text-[10px]">
-              <button
-                type="button"
-                onClick={() => setThinkingMode(true)}
-                className={`px-2 py-0.5 rounded-md font-medium cursor-pointer ${
-                  thinkingMode ? "bg-indigo-600 text-white" : "text-zinc-400"
-                }`}
-              >
-                深度思考
-              </button>
-              <button
-                type="button"
-                onClick={() => setThinkingMode(false)}
-                className={`px-2 py-0.5 rounded-md font-medium cursor-pointer ${
-                  !thinkingMode ? "bg-emerald-600 text-white" : "text-zinc-400"
-                }`}
-              >
-                极速直答
-              </button>
-            </div>
+            <span className="text-[10px] text-zinc-500">人工支持：support@flowcraft.ai</span>
           </div>
 
           <form
@@ -503,7 +391,7 @@ export default function ChatWidget({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="输入问题，例如：Pro 版多少钱？"
+              placeholder="输入您的问题，例如：Pro 版多少钱？"
               className="flex-1 bg-zinc-950 border border-zinc-800 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none"
             />
             <button
