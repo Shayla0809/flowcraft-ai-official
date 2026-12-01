@@ -12,8 +12,8 @@ const worker = {
 
     if (url.pathname === "/api/chat" && request.method === "POST") {
       try {
-        const body = (await request.json()) as { messages?: ChatMessage[] };
-        return await handleDeepSeekChatStream(body.messages || [], env);
+        const body = (await request.json()) as { messages?: ChatMessage[]; thinking?: boolean };
+        return await handleDeepSeekChatStream(body.messages || [], env, body.thinking ?? true);
       } catch (err) {
         return new Response(
           JSON.stringify({ error: err instanceof Error ? err.message : "请求体格式错误" }),

@@ -17,8 +17,8 @@ import ChatWidget from "@/components/ChatWidget";
 const FEATURES = [
   {
     icon: Sparkles,
-    title: "满血 DeepSeek R1 推理引擎",
-    desc: "原生支持流式思维链展示，面对复杂套餐对比、技术排障与售前咨询，给出有理有据的专业回答。",
+    title: "DeepSeek V4.1 思考 / 极速双模引擎",
+    desc: "接入最新 deepseek-flash（1M 上下文），支持深度思考链展示与极速直答一键切换，兼顾复杂方案准确率与毫秒级响应。",
     color: "from-indigo-500/20 to-cyan-500/10 border-indigo-500/30",
   },
   {
@@ -57,7 +57,7 @@ const PLANS = [
     desc: "适合正式上线运营的独立产品与 SaaS",
     features: [
       "10 个 AI 应用与工作流",
-      "10,000 条/月 DeepSeek R1 对话",
+      "10,000 条/月 DeepSeek V4.1 对话",
       "自定义品牌去水印",
       "飞书 / Webhook 线索实时推送",
       "7 天无理由全额退款保障",
@@ -80,8 +80,8 @@ const FAQS = [
     a: "前端代码在浏览器里完全透明，直接请求会把 API Key 暴露给所有访客造成盗刷。通过 /api/chat 服务端代理，密钥永远留在服务器或边缘环境变量里。",
   },
   {
-    q: "支持展示 DeepSeek R1 的深度思考过程吗？",
-    a: "支持。我们的流式解析器会同时读取 reasoning_content 与 content 字段，在气泡上方提供可折叠的思考链卡片。",
+    q: "支持展示 DeepSeek V4.1 的深度思考过程并切换极速模式吗？",
+    a: "支持。流式解析器会读取 reasoning_content 与 content，并在气泡上方展示可折叠的思考链；客服窗底部也支持一键在「深度思考」与「极速直答」间切换。",
   },
   {
     q: "我们的业务资料和对话数据安全吗？",
@@ -124,7 +124,7 @@ export default function SaaSOfficialPage() {
             onClick={() => setOpenChat(true)}
             className="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition-colors cursor-pointer"
           >
-            体验 R1 智能客服
+            体验 V4.1 智能客服
           </button>
         </div>
       </header>
@@ -135,7 +135,7 @@ export default function SaaSOfficialPage() {
         <div className="max-w-4xl mx-auto text-center space-y-7">
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-semibold text-indigo-300">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>已全面接入满血版 DeepSeek R1 推理模型</span>
+            <span>已全面接入最新 DeepSeek V4.1（1M 上下文 · 思考/极速双模）</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
@@ -156,7 +156,7 @@ export default function SaaSOfficialPage() {
               className="rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 px-6 py-3.5 text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Bot className="w-4 h-4" />
-              立即对话 DeepSeek R1 客服
+              立即对话 DeepSeek V4.1 客服
               <ArrowRight className="w-4 h-4" />
             </button>
             <a
@@ -202,7 +202,7 @@ export default function SaaSOfficialPage() {
         <div className="text-center space-y-2">
           <h2 className="text-2xl sm:text-4xl font-bold text-white">透明灵活的订阅方案</h2>
           <p className="text-zinc-400 text-sm sm:text-base">
-            随时可向右下角 DeepSeek R1 客服询问套餐对比与推荐
+            随时可向右下角 DeepSeek V4.1 客服询问套餐对比与推荐
           </p>
         </div>
 
@@ -274,10 +274,10 @@ export default function SaaSOfficialPage() {
       </section>
 
       <footer className="border-t border-zinc-800 py-8 text-center text-xs text-zinc-500">
-        FlowCraft AI 智流工坊 · Powered by Next.js + DeepSeek R1 + Cloudflare Workers (P04 实战项目)
+        FlowCraft AI 智流工坊 · Powered by Next.js + DeepSeek V4.1 + Cloudflare Workers (P04 实战项目)
       </footer>
 
-      {/* 右下角 DeepSeek R1 智能客服挂件 */}
+      {/* 右下角 DeepSeek V4.1 智能客服挂件 */}
       <ChatWidget externalOpen={openChat} onExternalOpenHandled={() => setOpenChat(false)} />
     </div>
   );

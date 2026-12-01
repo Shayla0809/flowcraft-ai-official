@@ -54,6 +54,7 @@ export default function ChatWidget({
   onExternalOpenHandled?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [thinkingMode, setThinkingMode] = useState(true);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<UiMessage[]>([
@@ -61,7 +62,7 @@ export default function ChatWidget({
       id: "welcome",
       role: "assistant",
       content:
-        "你好！我是 **FlowCraft AI** 的 DeepSeek R1 智能客服。\n你可以问我关于产品功能、定价方案、数据安全或接入方式的任何问题：",
+        "你好！我是 **FlowCraft AI** 的 DeepSeek V4.1 智能客服（1M 超长上下文 · 思考/极速双模）。\n你可以问我关于产品功能、定价方案、数据安全或接入方式的任何问题：",
     },
   ]);
 
@@ -106,12 +107,16 @@ export default function ChatWidget({
     try {
       const apiMessages = nextHistory
         .filter((m) => m.id !== "welcome")
-        .map((m) => ({ role: m.role, content: m.content }));
+        .map((m) => ({
+          role: m.role,
+          content: m.content,
+          ...(m.role === "assistant" && m.reasoning ? { reasoning_content: m.reasoning } : {}),
+        }));
 
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: apiMessages }),
+        body: JSON.stringify({ messages: apiMessages, thinking: thinkingMode }),
       });
 
       if (!res.ok) {
@@ -192,7 +197,7 @@ export default function ChatWidget({
           className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-full bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white shadow-2xl shadow-indigo-500/40 ring-1 ring-white/20 hover:bg-indigo-500 transition-all hover:scale-105 cursor-pointer"
         >
           <Sparkles className="w-4 h-4 text-cyan-300" />
-          <span>DeepSeek R1 智能客服</span>
+          <span>DeepSeek V4.1 智能客服</span>
           <MessageSquare className="w-4 h-4" />
         </button>
       )}
@@ -210,10 +215,10 @@ export default function ChatWidget({
                 <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
                   FlowCraft 智能客服
                   <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                    DeepSeek R1
+                    DeepSeek V4.1
                   </span>
                 </h3>
-                <p className="text-[11px] text-zinc-400">流式推理 · 知识库实时检索</p>
+                <p className="text-[11px] text-zinc-400">1M 上下文 · 思考/极速双模</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -248,7 +253,7 @@ export default function ChatWidget({
                       : "bg-zinc-900 border border-zinc-800 text-zinc-200 rounded-bl-sm space-y-2"
                   }`}
                 >
-                  {/* DeepSeek R1 深度思考过程折叠块 */}
+                  {/* DeepSeek V4.1 深度思考过程折叠块 */}
                   {m.role === "assistant" && m.reasoning && (
                     <details
                       open={m.isStreaming && !m.content}
@@ -256,7 +261,7 @@ export default function ChatWidget({
                     >
                       <summary className="cursor-pointer font-medium text-indigo-300 flex items-center gap-1 select-none list-none">
                         <ChevronDown className="w-3.5 h-3.5" />
-                        <span>深度思考过程 (DeepSeek R1)</span>
+                        <span>深度思考过程 (DeepSeek V4.1)</span>
                       </summary>
                       <p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-zinc-400/90 border-l-2 border-indigo-500/40 pl-2">
                         {m.reasoning}
@@ -299,13 +304,36 @@ export default function ChatWidget({
             )}
           </div>
 
-          {/* 输入框 */}
+          {/* 模式切换与输入框 */}
+          <div className="px-3 pt-2 bg-zinc-900/80 border-t border-zinc-800 flex items-center justify-between gap-2">
+            <span className="text-[11px] text-zinc-400">推理模式：</span>
+            <div className="inline-flex rounded-lg bg-zinc-950 border border-zinc-800 p-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setThinkingMode(true)}
+                className={`px-2 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                  thinkingMode ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                🧠 深度思考
+              </button>
+              <button
+                type="button"
+                onClick={() => setThinkingMode(false)}
+                className={`px-2 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                  !thinkingMode ? "bg-emerald-600 text-white" : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                ⚡ 极速直答
+              </button>
+            </div>
+          </div>
           <form
             onSubmit={(e) => {
               e.preventDefault();
               sendMessage();
             }}
-            className="p-3 bg-zinc-900/80 border-t border-zinc-800 flex items-center gap-2"
+            className="p-3 bg-zinc-900/80 flex items-center gap-2"
           >
             <input
               type="text"
