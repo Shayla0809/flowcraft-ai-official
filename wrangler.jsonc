@@ -1,0 +1,12 @@
+{
+  "name": "flowcraft-ai-official",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-11-01",
+  "build": {
+    "command": "STATIC_EXPORT=true npm run build"
+  },
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS"
+  }
+}
