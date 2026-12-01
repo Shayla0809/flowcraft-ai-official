@@ -2,6 +2,7 @@
   "name": "flowcraft-ai-official",
   "main": "src/worker.ts",
   "compatibility_date": "2025-11-01",
+  "keep_vars": true,
   "build": {
     "command": "STATIC_EXPORT=true npm run build"
   },
